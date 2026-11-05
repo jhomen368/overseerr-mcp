@@ -45,7 +45,7 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ### Prerequisites
 
-- Node.js 18.0 or higher
+- Node.js 20.0 or higher
 - npm or yarn
 - Access to a Seerr or Overseerr instance for testing
 

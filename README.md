@@ -45,7 +45,7 @@
 
 ## 📋 Prerequisites
 
-- **Node.js** 18.0 or higher
+- **Node.js** 20.0 or higher
 - **Seerr or Overseerr instance** (self-hosted or managed)
 - **Seerr/Overseerr API key** (Settings → General in your instance)
 
@@ -307,7 +307,7 @@ docker restart seerr-mcp
 
 ### Build Issues
 ```bash
-# Ensure Node.js 18+
+# Ensure Node.js 20+
 node --version
 
 # Clean rebuild
