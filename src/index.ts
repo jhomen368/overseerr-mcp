@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import { randomUUID } from 'node:crypto';
-import { networkInterfaces } from 'node:os';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -13,6 +12,7 @@ import {
 import axios from 'axios';
 import { SeerrApiClient } from './utils/seerrClient.js';
 import { VERSION } from './version.js';
+import { formatUrlHost, resolveDisplayHost, isWildcardHost } from './utils/network.js';
 import { normalizeTitle, extractSeasonNumber, inferExpectedMediaType, selectBestMatch } from './utils/normalize.js';
 import { batchWithRetry } from './utils/retry.js';
 import { classifyAvailability, isActiveRequest, trackedSeasonNumbers } from './utils/availabilityClassifier.js';
@@ -1792,7 +1792,7 @@ class OverseerrServer {
     console.error(`Supports both Seerr and Overseerr (legacy) instances`);
   }
 
-  async runHttp(port: number = 8085, host: string = 'localhost') {
+  async runHttp(port: number = 8085, host?: string) {
     const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js');
     const express = (await import('express')).default;
 
@@ -1972,35 +1972,35 @@ class OverseerrServer {
       }
     });
 
-    app.listen(port, host, () => {
-      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP ${host}:${port}`);
+    const onListening = () => {
+      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP ${host ? formatUrlHost(host) : 'all interfaces'}:${port}`);
       console.error(`Supports Seerr and Overseerr (legacy) instances`);
-      const displayHost = resolveDisplayHost(host);
+      const publicHost = process.env.PUBLIC_HOST;
+      const displayHost = resolveDisplayHost(host, publicHost);
       console.error(`MCP endpoint: http://${displayHost}:${port}/mcp`);
       console.error(`Health check: http://${displayHost}:${port}/health`);
       console.error(`Cache stats: http://${displayHost}:${port}/cache/stats`);
-    });
-  }
-}
+      if (isWildcardHost(host) && !publicHost) {
+        console.error(
+          `Note: URLs show this machine's address (inside Docker, the container's). Set PUBLIC_HOST to the address clients should use.`,
+        );
+      }
+    };
 
-/**
- * Host to show in startup URLs. Wildcard binds (0.0.0.0 / ::) aren't useful
- * as URLs, so show the first non-internal IPv4 address instead.
- */
-function resolveDisplayHost(host: string): string {
-  if (host !== '0.0.0.0' && host !== '::') return host;
-  for (const addrs of Object.values(networkInterfaces())) {
-    const match = addrs?.find((a) => a.family === 'IPv4' && !a.internal);
-    if (match) return match.address;
+    // No host configured: keep Node's default (all interfaces, dual-stack where available)
+    if (host) {
+      app.listen(port, host, onListening);
+    } else {
+      app.listen(port, onListening);
+    }
   }
-  return 'localhost';
 }
 
 const server = new OverseerrServer();
 
 const httpMode = process.env.HTTP_MODE === 'true' || process.argv.includes('--http');
 const port = process.env.PORT ? parseInt(process.env.PORT) : 8085;
-const host = process.env.HOST || 'localhost';
+const host = process.env.HOST || undefined;
 
 if (httpMode) {
   server.runHttp(port, host).catch(console.error);
