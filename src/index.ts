@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { randomUUID } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -1974,11 +1975,25 @@ class OverseerrServer {
     app.listen(port, host, () => {
       console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP ${host}:${port}`);
       console.error(`Supports Seerr and Overseerr (legacy) instances`);
-      console.error(`MCP endpoint: http://localhost:${port}/mcp`);
-      console.error(`Health check: http://localhost:${port}/health`);
-      console.error(`Cache stats: http://localhost:${port}/cache/stats`);
+      const displayHost = resolveDisplayHost(host);
+      console.error(`MCP endpoint: http://${displayHost}:${port}/mcp`);
+      console.error(`Health check: http://${displayHost}:${port}/health`);
+      console.error(`Cache stats: http://${displayHost}:${port}/cache/stats`);
     });
   }
+}
+
+/**
+ * Host to show in startup URLs. Wildcard binds (0.0.0.0 / ::) aren't useful
+ * as URLs, so show the first non-internal IPv4 address instead.
+ */
+function resolveDisplayHost(host: string): string {
+  if (host !== '0.0.0.0' && host !== '::') return host;
+  for (const addrs of Object.values(networkInterfaces())) {
+    const match = addrs?.find((a) => a.family === 'IPv4' && !a.internal);
+    if (match) return match.address;
+  }
+  return 'localhost';
 }
 
 const server = new OverseerrServer();
