@@ -278,6 +278,8 @@ CACHE_SERVICEDETAILS_TTL=600000     # Service details cache: 10 min
 REQUIRE_MULTI_SEASON_CONFIRM=true   # Confirm >24 episodes
 HTTP_MODE=false                      # Enable HTTP transport
 PORT=8085                            # HTTP server port
+HOST=                                # HTTP bind address (default: all interfaces; Docker image sets 0.0.0.0)
+PUBLIC_HOST=                         # Address shown in startup URLs (e.g. the Docker host)
 ```
 
 ## 📚 Documentation
