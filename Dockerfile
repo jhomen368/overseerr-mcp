@@ -60,6 +60,7 @@ EXPOSE 8085
 # Note: SEERR_* variables are preferred; OVERSEERR_* will show deprecation warnings
 ENV HTTP_MODE=true \
     PORT=8085 \
+    HOST=0.0.0.0 \
     NODE_ENV=production
 
 # Health check

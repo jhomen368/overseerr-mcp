@@ -1791,7 +1791,7 @@ class OverseerrServer {
     console.error(`Supports both Seerr and Overseerr (legacy) instances`);
   }
 
-  async runHttp(port: number = 8085) {
+  async runHttp(port: number = 8085, host: string = 'localhost') {
     const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js');
     const express = (await import('express')).default;
 
@@ -1971,8 +1971,8 @@ class OverseerrServer {
       }
     });
 
-    app.listen(port, () => {
-      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP port ${port}`);
+    app.listen(port, host, () => {
+      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP ${host}:${port}`);
       console.error(`Supports Seerr and Overseerr (legacy) instances`);
       console.error(`MCP endpoint: http://localhost:${port}/mcp`);
       console.error(`Health check: http://localhost:${port}/health`);
@@ -1985,9 +1985,10 @@ const server = new OverseerrServer();
 
 const httpMode = process.env.HTTP_MODE === 'true' || process.argv.includes('--http');
 const port = process.env.PORT ? parseInt(process.env.PORT) : 8085;
+const host = process.env.HOST || 'localhost';
 
 if (httpMode) {
-  server.runHttp(port).catch(console.error);
+  server.runHttp(port, host).catch(console.error);
 } else {
   server.run().catch(console.error);
 }
