@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://github.com/jhomen368/overseerr-mcp/pkgs/container/overseerr-mcp)
-[![Version](https://img.shields.io/badge/version-2.3.1-blue.svg)](https://github.com/jhomen368/overseerr-mcp)
+[![Version](https://img.shields.io/badge/version-2.3.2-blue.svg)](https://github.com/jhomen368/overseerr-mcp)
 [![PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate?hosted_button_id=PBRD7FXKSKAD2)
 
 > **A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for Overseerr and Seerr (the unified successor) that enables AI assistants to search, request, and manage media through the Model Context Protocol.**
@@ -45,7 +45,7 @@
 
 ## 📋 Prerequisites
 
-- **Node.js** 18.0 or higher
+- **Node.js** 20.0 or higher
 - **Seerr or Overseerr instance** (self-hosted or managed)
 - **Seerr/Overseerr API key** (Settings → General in your instance)
 
@@ -307,7 +307,7 @@ docker restart seerr-mcp
 
 ### Build Issues
 ```bash
-# Ensure Node.js 18+
+# Ensure Node.js 20+
 node --version
 
 # Clean rebuild

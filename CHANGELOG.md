@@ -1,3 +1,14 @@
+## [2.3.2] - 2026-12-10
+
+### Fixed
+- Patched security advisories in transitive dependencies: Hono 4.13.18, cross-spawn 7.1.2, @hono/node-server 2.1.6, ip-address 10.7.4, proxy-addr 2.0.8, body-parser, zod, qs, fast-uri, and follow-redirects. The Docker image now ships these fixes.
+- Restored missing lockfile entries so clean dependency installs succeed.
+
+### Changed
+- The server now requires Node.js 20 or newer. The MCP SDK's `@hono/node-server` dependency already needed Node.js 20, so the server could not run on Node.js 18.
+- Updated the MCP SDK to 1.32.2, Axios to 1.22.0, Express to 5.3.0, Node.js types to 26.6.11, and Commitlint to 21.3.0.
+- Updated CodeQL to 4.39.5.
+
 ## [2.3.1] - 2026-09-26
 
 ### Fixed

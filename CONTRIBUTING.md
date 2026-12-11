@@ -45,7 +45,7 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ### Prerequisites
 
-- Node.js 18.0 or higher
+- Node.js 22.12 or higher (the server runs on Node.js 20+, but the commitlint dev tooling needs 22.12+)
 - npm or yarn
 - Access to a Seerr or Overseerr instance for testing
 
