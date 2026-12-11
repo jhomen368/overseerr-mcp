@@ -12,6 +12,7 @@ import {
 import axios from 'axios';
 import { SeerrApiClient } from './utils/seerrClient.js';
 import { VERSION } from './version.js';
+import { formatUrlHost, resolveDisplayHost, isWildcardHost } from './utils/network.js';
 import { normalizeTitle, extractSeasonNumber, inferExpectedMediaType, selectBestMatch } from './utils/normalize.js';
 import { batchWithRetry } from './utils/retry.js';
 import { classifyAvailability, isActiveRequest, trackedSeasonNumbers } from './utils/availabilityClassifier.js';
@@ -1791,7 +1792,7 @@ class OverseerrServer {
     console.error(`Supports both Seerr and Overseerr (legacy) instances`);
   }
 
-  async runHttp(port: number = 8085) {
+  async runHttp(port: number = 8085, host?: string) {
     const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js');
     const express = (await import('express')).default;
 
@@ -1971,13 +1972,27 @@ class OverseerrServer {
       }
     });
 
-    app.listen(port, () => {
-      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP port ${port}`);
+    const onListening = () => {
+      console.error(`Seerr MCP server v${VERSION} running on Streamable HTTP ${host ? formatUrlHost(host) : 'all interfaces'}:${port}`);
       console.error(`Supports Seerr and Overseerr (legacy) instances`);
-      console.error(`MCP endpoint: http://localhost:${port}/mcp`);
-      console.error(`Health check: http://localhost:${port}/health`);
-      console.error(`Cache stats: http://localhost:${port}/cache/stats`);
-    });
+      const publicHost = process.env.PUBLIC_HOST;
+      const displayHost = resolveDisplayHost(host, publicHost);
+      console.error(`MCP endpoint: http://${displayHost}:${port}/mcp`);
+      console.error(`Health check: http://${displayHost}:${port}/health`);
+      console.error(`Cache stats: http://${displayHost}:${port}/cache/stats`);
+      if (isWildcardHost(host) && !publicHost) {
+        console.error(
+          `Note: URLs show this machine's address (inside Docker, the container's). Set PUBLIC_HOST to the address clients should use.`,
+        );
+      }
+    };
+
+    // No host configured: keep Node's default (all interfaces, dual-stack where available)
+    if (host) {
+      app.listen(port, host, onListening);
+    } else {
+      app.listen(port, onListening);
+    }
   }
 }
 
@@ -1985,9 +2000,10 @@ const server = new OverseerrServer();
 
 const httpMode = process.env.HTTP_MODE === 'true' || process.argv.includes('--http');
 const port = process.env.PORT ? parseInt(process.env.PORT) : 8085;
+const host = process.env.HOST || undefined;
 
 if (httpMode) {
-  server.runHttp(port).catch(console.error);
+  server.runHttp(port, host).catch(console.error);
 } else {
   server.run().catch(console.error);
 }
