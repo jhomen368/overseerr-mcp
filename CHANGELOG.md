@@ -1,7 +1,7 @@
 ## [2.3.2] - 2026-12-10
 
 ### Fixed
-- Patched security advisories in transitive dependencies: Hono 4.13.18, cross-spawn 7.1.2, @hono/node-server 2.1.6, body-parser, zod, qs, fast-uri, and follow-redirects. The Docker image now ships these fixes.
+- Patched security advisories in transitive dependencies: Hono 4.13.18, cross-spawn 7.1.2, @hono/node-server 2.1.6, ip-address 10.7.4, proxy-addr 2.0.8, body-parser, zod, qs, fast-uri, and follow-redirects. The Docker image now ships these fixes.
 - Restored missing lockfile entries so clean dependency installs succeed.
 
 ### Changed
